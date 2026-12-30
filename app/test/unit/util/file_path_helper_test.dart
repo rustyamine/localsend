@@ -27,5 +27,6 @@ void main() {
   test('fileName with counter treats a leading dot as part of the name', () {
     expect('.bashrc'.withCount(2), '.bashrc (2)');
     expect('.config.json'.withCount(2), '.config (2).json');
+    expect('${'b' * 248}.txt'.withCount(2), '${'b' * 247} (2).txt');
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:localsend_isolates/model/file_type.dart';
 
 /// Matches myFile (123) -> "myFile", " (123)"
@@ -44,11 +46,25 @@ extension FilePathStringExt on String {
     }
 
     final match = _fileNumberRegex.firstMatch(fileName);
+    // Extract the base filename without the existing counter, if present
+    String baseName;
     if (match != null) {
-      return '${match.group(1)} ($count)'.withExtension(extension);
+      baseName = match.group(1)!;
     } else {
-      return '$fileName ($count)'.withExtension(extension);
+      baseName = fileName;
     }
+
+    final suffix = ' ($count)'.withExtension(extension);
+
+    // Most file systems limit filenames to 255 bytes.
+    // Trim characters from the end of the base name until the full name fits.
+    while (baseName.isNotEmpty && utf8.encode('$baseName$suffix').length > 255) {
+      final runes = baseName.runes.toList();
+      runes.removeLast();
+      baseName = String.fromCharCodes(runes);
+    }
+
+    return '$baseName$suffix';
   }
 
   String parentPath() {
